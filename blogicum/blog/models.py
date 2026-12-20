@@ -88,6 +88,11 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         verbose_name='Автор',
     )
+    is_published = models.BooleanField(
+        'Опубликовано',
+        default=True,
+        help_text='Снимите галочку, чтобы скрыть комментарий.',
+    )
 
     class Meta:
         ordering = ('created_at',)

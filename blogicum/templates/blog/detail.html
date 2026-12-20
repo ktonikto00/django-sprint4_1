@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}
-  {{ post.title }} | {% if post.location and post.location.is_published %}{{ post.location.name }}{% else %}Планета Земля{% endif %} |
-  {{ post.pub_date|date:"d E Y" }}
+  {{ post.title }} | {% if post.location and post.location.is_published %}{{ post.location.name }} |{% endif %} {{ post.pub_date|date:"d E Y" }}
 {% endblock %}
 {% block content %}
   <div class="col d-flex justify-content-center">
@@ -34,6 +33,12 @@
             <a class="btn btn-sm text-muted" href="{% url 'blog:delete_post' post.id %}" role="button">
               Удалить публикацию
             </a>
+            <form method="post" action="{% url 'blog:toggle_post_visibility' post.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm text-muted">
+                {% if post.is_published %}Скрыть публикацию{% else %}Опубликовать{% endif %}
+              </button>
+            </form>
           </div>
         {% endif %}
         {% include "includes/comments.html" %}

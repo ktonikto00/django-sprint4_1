@@ -18,6 +18,11 @@ urlpatterns = [
     path('posts/<int:post_id>/edit/', views.edit_post, name='edit_post'),
     path('posts/<int:post_id>/delete/', views.delete_post, name='delete_post'),
     path(
+        'posts/<int:post_id>/toggle_visibility/',
+        views.toggle_post_visibility,
+        name='toggle_post_visibility',
+    ),
+    path(
         'posts/<int:post_id>/comment/',
         views.add_comment,
         name='add_comment',

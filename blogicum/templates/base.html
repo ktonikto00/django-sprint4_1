@@ -18,6 +18,13 @@
     {% include "includes/header.html" %}
     <main>
       <div class="container py-5">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-info{% endif %} text-center" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
         {% block content %}{% endblock %}
       </div>
     </main>

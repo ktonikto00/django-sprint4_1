@@ -1,7 +1,8 @@
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -30,7 +31,10 @@ def get_posts_queryset(queryset=None, filter_published=True):
             pub_date__lte=timezone.now(),
         )
     return queryset.annotate(
-        comment_count=Count('comments')
+        comment_count=Count(
+            'comments',
+            filter=Q(comments__is_published=True),
+        )
     ).order_by('-pub_date')
 
 
@@ -93,7 +97,9 @@ def post_detail(request, post_id):
             pub_date__lte=timezone.now(),
         )
     form = CommentForm()
-    comments = post.comments.select_related('author')
+    comments = post.comments.filter(
+        is_published=True
+    ).select_related('author')
     context = {
         'post': post,
         'form': form,
@@ -142,8 +148,30 @@ def delete_post(request, post_id):
 
 
 @login_required
+def toggle_post_visibility(request, post_id):
+    post = get_object_or_404(Post, pk=post_id)
+    if post.author != request.user:
+        return redirect('blog:post_detail', post_id=post_id)
+    if request.method == 'POST':
+        post.is_published = not post.is_published
+        post.save()
+    return redirect('blog:post_detail', post_id=post_id)
+
+
+@login_required
 def add_comment(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
+    if (
+        not post.is_published
+        or post.category is None
+        or not post.category.is_published
+        or post.pub_date > timezone.now()
+    ):
+        messages.error(
+            request,
+            'Нельзя комментировать неопубликованную публикацию.',
+        )
+        return redirect('blog:index')
     form = CommentForm(request.POST or None)
     if form.is_valid():
         comment = form.save(commit=False)

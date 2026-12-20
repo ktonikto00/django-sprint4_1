@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from .models import Comment, Post
 
@@ -17,6 +18,16 @@ class PostForm(forms.ModelForm):
                 attrs={'type': 'datetime-local'},
             ),
         }
+
+    def clean_pub_date(self):
+        pub_date = self.cleaned_data['pub_date']
+        now = timezone.now().replace(second=0, microsecond=0)
+        is_new = not self.instance.pk
+        if (is_new or 'pub_date' in self.changed_data) and pub_date < now:
+            raise forms.ValidationError(
+                'Нельзя публиковать запись в прошлом.'
+            )
+        return pub_date
 
 
 class CommentForm(forms.ModelForm):
